@@ -1,30 +1,31 @@
 #include <iostream>
 #include <string>
 #include <array>
-#include <utility>
 #include <cstdint>
 
 int main() {
     std::string s = "yggvgoyggrgovrgvvogyyvvryyggygvgvvogovyovoggrrvvrovgyvyovyooggyvrgvgvrggggvrrvoggvoyogvvgvygyvgvvgyvyrgggrvggovrgvogrvrovgroorgovgggyyvoygrovyroygogogryvvgrvrroyvovyoyvvovyyogyyogvgvogvvgvgyrgvooyryrgovyvygyyrrvvvyoygyoyovyvgoryyrggvyooovgyvyoggvovyyvgororrrygorgyogggvryyryvgoorgvoyryyovgyvygogogvyvrvygrryogryoyggggryrgroorvvgrygovyvyyvgrrygvorgvooygygovrvvyoggvrgryvvvgvvgvgrgrvoygogvvvyvgvrrygvovvyyvgggvvorgoogvgyggyvvrovygyyorgvgvyoyvyvrorgryyvvogygggovggovvvggyoggvvgvgvgvvoovvovryvvvovgovgrvgooyovgoggyogvrgvgrygyyooorgogoovvyovvvoygvygygoygovgoyogvgogygovgvyggvgvgooyrrvgvggrvvgyyyyygrggvovrvgoryooyrggovvgvoogrygygorvrrrgovvyvvvogygyvygrgrgoyrvgvvrygyyogvrrgoyryrvrvyoyggyrgggyvgorvgyoggvoyvrvvorygovvygovvovvogyovvrvyogvyyrogyvvggvvygooyvggvgvvyvgoovvoggvgrvrgoyoyyovyvyoyoyvyggorvogyogyvyyyyyoygvrgggyrvgvgovyrvgogoorovgvvvgvryovgyvyvyoryoyggogorygvyrgooyvvgryyyrvyvvrgvgoorggvvgrvvgovoyvgyogvoggovoovgvgygvrvovyyovogoyvrvvgoyyovgvygvogyvvvgyyvrrrgryoyvogvvgyovovygvgggvyrggrvvvovrrorvvrgovvoorygvvvrggvgrvrgogooryooggogvoyvy";
-    constexpr auto map = [] {
-        std::array<uint8_t, 128> arr{};
-        arr['r'] = 0;
-        arr['o'] = 1;
-        arr['y'] = 2;
-        arr['g'] = 3;
-        arr['b'] = 4;
-        arr['v'] = 5;
+    
+    constexpr auto distanceMap = []{
+        constexpr std::array<char, 6> chars {'r', 'o', 'y', 'g', 'b', 'v'};
+        std::array<std::array<uint8_t, 24>, 24> arr{};
+        for (auto y{0}; y < 6; ++y) {
+            for (auto x{0}; x < 6; ++x) {
+                arr[chars[y] - 'b'][chars[x] - 'b'] = (((6 - x) + y + 5) % 6) + 1;
+            }
+        }
         return arr;
     }();
-    auto distance = [&map](const char from, const char to){
-        return (((map[to] - map[from]) + 5) % 6) + 1;
+
+    const auto GetDistance = [&distanceMap](const char& from, const char& to) {
+        return distanceMap[to - 'b'][from - 'b'];
     };
-    
-    int len = distance('r', s[0]);
+
+    int len = GetDistance('r', s[0]);
 
     for (auto i{0}; i < s.size() - 1; ++i) {
-        len += (((map[s[i+1]] - map[s[i]]) + 5) % 6) + 1;
+        len += GetDistance(s[i], s[i + 1]);
     }
 
-    std::cout << len;
+    std::cout << len << std::endl;
 }
